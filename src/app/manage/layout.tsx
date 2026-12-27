@@ -8,7 +8,7 @@ export default function ManageLayout({
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-border bg-background/95 backdrop-blur-sm sticky top-0 z-40">
-        <div className="mx-auto flex h-14 max-w-7xl items-center px-6">
+        <div className="mx-auto flex h-14 max-w-7xl items-center px-4 sm:px-6">
           <span className="font-serif text-lg font-semibold text-foreground">
             Lightly Sweetened
           </span>
@@ -18,7 +18,7 @@ export default function ManageLayout({
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-10 px-6 py-10">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-4 sm:px-6 md:flex-row md:gap-10 md:py-10">
         <AdminNav />
         <main className="min-w-0 flex-1">{children}</main>
       </div>

@@ -23,10 +23,10 @@ export function CreateLabelForm() {
   }, [pending, state]);
 
   return (
-    <form action={action} className="rounded-xl border border-border p-5 space-y-4">
+    <form action={action} className="rounded-xl border border-border p-4 sm:p-5 space-y-4">
       <h2 className="text-sm font-semibold text-foreground">New label</h2>
-      <div className="flex gap-3 items-end">
-        <div className="flex-1 space-y-1.5">
+      <div className="flex flex-wrap gap-3 items-end sm:flex-nowrap">
+        <div className="basis-full space-y-1.5 sm:flex-1 sm:basis-0">
           <Label htmlFor="name">Name</Label>
           <Input id="name" name="name" placeholder="e.g. Breakfast" required />
         </div>
@@ -50,7 +50,7 @@ export function CreateLabelForm() {
             className="h-9"
           />
         </div>
-        <Button type="submit" disabled={pending}>Add</Button>
+        <Button type="submit" disabled={pending} className="ml-auto sm:ml-0">Add</Button>
       </div>
       {state?.error && (
         <p className="text-sm text-destructive" role="alert">{state.error}</p>

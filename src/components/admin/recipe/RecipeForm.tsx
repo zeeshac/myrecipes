@@ -291,7 +291,7 @@ export function RecipeForm({ allLabels, recipe }: Props) {
 
       {/* ── Quick fill (new recipes only) ── */}
       {!recipe && (!blobParsed ? (
-        <div className="rounded-xl border border-border bg-accent/20 p-5 space-y-5">
+        <div className="rounded-xl border border-border bg-accent/20 p-4 space-y-5 sm:p-5">
           <div>
             <p className="text-sm font-semibold text-foreground">Paste your recipe</p>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -304,14 +304,14 @@ export function RecipeForm({ allLabels, recipe }: Props) {
             onChange={(e) => setBlobText(e.target.value)}
             rows={8}
             placeholder={"Shami Kabab\n\nIngredients:\n500g chicken mince\n1 cup chana dal\n2 tsp ginger garlic paste\n\nInstructions:\n1. Boil chicken and dal together\n2. Grind to a smooth mixture\n3. Shape into patties and pan fry"}
-            className="font-mono text-xs"
+            className="font-mono md:text-xs"
           />
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button type="button" onClick={handleParseBlob} disabled={!blobText.trim()}>
               Parse & fill form
             </Button>
-            <span className="text-xs text-muted-foreground">or</span>
-            <div className="flex gap-2 flex-1">
+            <span className="text-center text-xs text-muted-foreground">or</span>
+            <div className="flex gap-2 sm:flex-1">
               <Input
                 value={importUrl}
                 onChange={(e) => setImportUrl(e.target.value)}
@@ -339,12 +339,12 @@ export function RecipeForm({ allLabels, recipe }: Props) {
           </button>
         </div>
       ) : (
-        <div className="flex items-center justify-between rounded-lg border border-border bg-accent/10 px-4 py-2.5">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-accent/10 px-4 py-2.5">
           <p className="text-xs text-muted-foreground">Recipe imported — review and fix anything below before saving.</p>
           <button
             type="button"
             onClick={() => { setBlobParsed(false); setBlobText(""); }}
-            className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+            className="shrink-0 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
           >
             Start over
           </button>
@@ -390,7 +390,7 @@ export function RecipeForm({ allLabels, recipe }: Props) {
             <button
               type="button"
               onClick={() => setHeroImageUrl("")}
-              className="absolute top-2 right-2 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
+              className="absolute top-2 right-2 rounded-full bg-black/60 p-2 text-white hover:bg-black/80"
               aria-label="Remove image"
             >
               <X className="h-4 w-4" />
@@ -427,7 +427,7 @@ export function RecipeForm({ allLabels, recipe }: Props) {
             id="difficulty"
             value={difficulty}
             onChange={(e) => setDifficulty(e.target.value)}
-            className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
+            className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-sm md:text-sm"
           >
             <option value="">—</option>
             <option value="easy">Easy</option>
@@ -451,7 +451,7 @@ export function RecipeForm({ allLabels, recipe }: Props) {
                   key={label.id}
                   type="button"
                   onClick={() => toggleLabel(label.id)}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  className={`rounded-full border px-3 py-1.5 text-xs font-medium sm:py-1 transition-colors ${
                     selected
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border text-muted-foreground hover:border-primary hover:text-primary"
@@ -478,7 +478,7 @@ export function RecipeForm({ allLabels, recipe }: Props) {
         <div className="border-t border-border pt-6">
           <h2 className="font-serif text-xl font-semibold text-foreground">Ingredients</h2>
         </div>
-        <div className="mb-1 grid grid-cols-[1.5rem_1fr_2fr_1.5rem] gap-2 px-0.5">
+        <div className="mb-1 grid grid-cols-[1.25rem_2fr_3fr_2rem] sm:grid-cols-[1.5rem_1fr_2fr_1.5rem] gap-2 px-0.5">
           <span />
           <span className="text-xs font-medium text-muted-foreground">Amount</span>
           <span className="text-xs font-medium text-muted-foreground">Ingredient</span>
@@ -486,13 +486,13 @@ export function RecipeForm({ allLabels, recipe }: Props) {
         </div>
         <div className="space-y-1.5">
           {ingredients.map((ing, idx) => (
-            <div key={idx} className="grid grid-cols-[1.5rem_1fr_2fr_1.5rem] items-center gap-2">
+            <div key={idx} className="grid grid-cols-[1.25rem_2fr_3fr_2rem] sm:grid-cols-[1.5rem_1fr_2fr_1.5rem] items-center gap-2">
               <span className="text-right text-xs text-muted-foreground">{idx + 1}</span>
               <Input
                 value={ing.amount}
                 onChange={(e) => updateIngredient(idx, { amount: e.target.value })}
                 placeholder="1 cup"
-                className="font-mono text-sm"
+                className="font-mono"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") { e.preventDefault(); addIngredient(idx); }
                 }}
@@ -501,7 +501,6 @@ export function RecipeForm({ allLabels, recipe }: Props) {
                 value={ing.name}
                 onChange={(e) => updateIngredient(idx, { name: e.target.value })}
                 placeholder="all-purpose flour"
-                className="text-sm"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") { e.preventDefault(); addIngredient(idx); }
                 }}
@@ -509,7 +508,7 @@ export function RecipeForm({ allLabels, recipe }: Props) {
               <button
                 type="button"
                 onClick={() => removeIngredient(idx)}
-                className="shrink-0 text-muted-foreground hover:text-destructive transition-colors"
+                className="flex h-9 shrink-0 items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
                 aria-label="Remove ingredient"
               >
                 <X className="h-4 w-4" />
@@ -546,7 +545,7 @@ export function RecipeForm({ allLabels, recipe }: Props) {
                 onChange={(e) => updateStep(idx, e.target.value)}
                 placeholder={`Step ${idx + 1}…`}
                 rows={2}
-                className="flex-1 text-sm"
+                className="flex-1"
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); addStep(idx); }
                 }}
@@ -554,7 +553,7 @@ export function RecipeForm({ allLabels, recipe }: Props) {
               <button
                 type="button"
                 onClick={() => removeStep(idx)}
-                className="mt-2 shrink-0 text-muted-foreground hover:text-destructive transition-colors"
+                className="flex h-9 w-8 shrink-0 items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
                 aria-label="Remove step"
               >
                 <X className="h-4 w-4" />
@@ -577,7 +576,7 @@ export function RecipeForm({ allLabels, recipe }: Props) {
       {/* ── Nutrition (edit mode only) ── */}
       {recipe && (
         <div className="space-y-3">
-          <div className="border-t border-border pt-6 flex items-center justify-between">
+          <div className="border-t border-border pt-6 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-serif text-xl font-semibold text-foreground">Nutrition</h2>
               <p className="mt-0.5 text-xs text-muted-foreground">Per serving · estimated via Edamam</p>
@@ -594,7 +593,7 @@ export function RecipeForm({ allLabels, recipe }: Props) {
             </Button>
           </div>
           {nutrition && (
-            <div className="flex gap-8 rounded-xl bg-accent/20 px-5 py-4">
+            <div className="grid grid-cols-4 gap-2 rounded-xl bg-accent/20 px-3 py-4 sm:flex sm:gap-8 sm:px-5">
               {[
                 { label: "Calories", value: `${nutrition.calories}` },
                 { label: "Protein",  value: `${nutrition.protein_g}g` },
@@ -616,7 +615,7 @@ export function RecipeForm({ allLabels, recipe }: Props) {
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
 
       {/* ── Actions ── */}
-      <div className="flex items-center gap-3 border-t border-border pt-6">
+      <div className="flex flex-wrap items-center gap-3 border-t border-border pt-6">
         <Button onClick={() => handleSubmit(true)} disabled={isPending || !title.trim() || (allLabels.length > 0 && selectedLabelIds.length === 0)}>
           {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
           {recipe?.isPublished ? "Save changes" : "Publish"}

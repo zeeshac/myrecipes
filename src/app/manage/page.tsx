@@ -21,16 +21,16 @@ export default async function ManageDashboard() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-2 break-words sm:gap-4">
         {[
           { label: "Published recipes", value: recipeCount, icon: BookOpen },
           { label: "Draft recipes", value: draftCount, icon: BookOpen },
           { label: "Labels", value: labelCount, icon: Tag },
         ].map(({ label, value, icon: Icon }) => (
-          <div key={label} className="rounded-xl border border-border bg-card p-5">
+          <div key={label} className="rounded-xl border border-border bg-card min-w-0 p-2.5 sm:p-5">
             <div className="flex items-center gap-2 text-muted-foreground">
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span className="text-sm">{label}</span>
+              <Icon className="hidden h-4 w-4 sm:block" aria-hidden="true" />
+              <span className="text-xs sm:text-sm">{label}</span>
             </div>
             <p className="mt-2 text-3xl font-semibold text-foreground">{value}</p>
           </div>
@@ -38,7 +38,7 @@ export default async function ManageDashboard() {
       </div>
 
       {/* Quick actions */}
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         <Button asChild>
           <Link href="/manage/recipes/new">
             <PlusCircle className="mr-2 h-4 w-4" />

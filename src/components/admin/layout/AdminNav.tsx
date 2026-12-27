@@ -16,13 +16,13 @@ export function AdminNav() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-52 shrink-0">
-      <div className="space-y-6">
+    <aside className="shrink-0 border-b border-border pb-3 md:w-52 md:border-b-0 md:pb-0">
+      <div className="flex items-center justify-between gap-1 md:block md:space-y-6">
         <div>
-          <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <p className="mb-3 hidden px-3 md:block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             Manage
           </p>
-          <nav className="space-y-0.5">
+          <nav aria-label="Admin navigation" className="flex md:block md:space-y-0.5">
             {navItems.map(({ href, label, icon: Icon, exact }) => {
               const active = exact ? pathname === href : pathname.startsWith(href);
               return (
@@ -30,13 +30,13 @@ export function AdminNav() {
                   key={href}
                   href={href}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors",
+                    "flex items-center gap-2.5 rounded-md px-2 py-2.5 text-sm sm:px-2.5 transition-colors md:px-3 md:py-2",
                     active
                       ? "bg-primary/10 font-medium text-primary"
                       : "text-foreground/70 hover:bg-accent hover:text-accent-foreground"
                   )}
                 >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <Icon className="hidden h-4 w-4 shrink-0 md:block" aria-hidden="true" />
                   {label}
                 </Link>
               );
@@ -44,21 +44,21 @@ export function AdminNav() {
           </nav>
         </div>
 
-        <div className="border-t border-border pt-4 space-y-0.5">
+        <div className="flex shrink-0 md:block md:space-y-0.5 md:border-t md:border-border md:pt-4">
           <Link
             href="/"
             target="_blank"
-            className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-foreground/70 hover:bg-accent hover:text-accent-foreground transition-colors"
+            className="flex items-center gap-2.5 rounded-md p-2.5 text-sm text-foreground/70 md:px-3 md:py-2 hover:bg-accent hover:text-accent-foreground transition-colors"
           >
             <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
-            View site
+            <span className="sr-only md:not-sr-only">View site</span>
           </Link>
           <button
             onClick={() => signOut({ callbackUrl: "/login" })}
-            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm text-foreground/70 hover:bg-accent hover:text-accent-foreground transition-colors"
+            className="flex items-center gap-2.5 rounded-md p-2.5 text-sm md:w-full md:px-3 md:py-2 text-foreground/70 hover:bg-accent hover:text-accent-foreground transition-colors"
           >
             <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-            Sign out
+            <span className="sr-only md:not-sr-only">Sign out</span>
           </button>
         </div>
       </div>
