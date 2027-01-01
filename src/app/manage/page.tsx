@@ -48,6 +48,9 @@ export default async function ManageDashboard() {
         <Button variant="outline" asChild>
           <Link href="/manage/labels">Manage labels</Link>
         </Button>
+        <Button variant="outline" asChild>
+          <Link href="/manage/planner">Plan this week</Link>
+        </Button>
       </div>
     </div>
   );

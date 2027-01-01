@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, BookOpen, Tag, LogOut, ExternalLink } from "lucide-react";
+import { LayoutDashboard, BookOpen, Tag, CalendarDays, LogOut, ExternalLink } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,7 @@ const navItems = [
   { href: "/manage", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/manage/recipes", label: "Recipes", icon: BookOpen, exact: false },
   { href: "/manage/labels", label: "Labels", icon: Tag, exact: false },
+  { href: "/manage/planner", label: "Planner", icon: CalendarDays, exact: false },
 ];
 
 export function AdminNav() {
