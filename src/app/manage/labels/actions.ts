@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/db";
+import { requireAdmin } from "@/lib/requireAdmin";
 import { labels } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -17,6 +18,7 @@ export async function createLabel(
   _prev: { error: string } | null | undefined,
   formData: FormData
 ): Promise<{ error: string } | null> {
+  await requireAdmin();
   const parsed = LabelSchema.safeParse({
     name: formData.get("name"),
     color: formData.get("color"),
@@ -52,18 +54,21 @@ export async function createLabel(
 }
 
 export async function deleteLabel(id: string) {
+  await requireAdmin();
   await db.delete(labels).where(eq(labels.id, id));
   revalidatePath("/manage/labels");
   revalidatePath("/", "layout");
 }
 
 export async function toggleLabelNav(id: string, showInNav: boolean) {
+  await requireAdmin();
   await db.update(labels).set({ showInNav }).where(eq(labels.id, id));
   revalidatePath("/manage/labels");
   revalidatePath("/", "layout");
 }
 
 export async function reorderLabels(orderedIds: string[]) {
+  await requireAdmin();
   await Promise.all(
     orderedIds.map((id, idx) =>
       db.update(labels).set({ sortOrder: idx }).where(eq(labels.id, id))
@@ -74,6 +79,7 @@ export async function reorderLabels(orderedIds: string[]) {
 }
 
 export async function updateLabel(id: string, formData: FormData) {
+  await requireAdmin();
   const parsed = LabelSchema.safeParse({
     name: formData.get("name"),
     color: formData.get("color"),

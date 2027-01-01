@@ -1,10 +1,15 @@
+import { redirect } from "next/navigation";
+import { auth } from "@/auth";
 import { AdminNav } from "@/components/admin/layout/AdminNav";
 
-export default function ManageLayout({
+export default async function ManageLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Second line of defense behind src/middleware.ts.
+  if (!(await auth())?.user) redirect("/login?callbackUrl=/manage");
+
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-border bg-background/95 backdrop-blur-sm sticky top-0 z-40">
