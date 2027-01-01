@@ -8,8 +8,10 @@ import {
   uuid,
   primaryKey,
   jsonb,
+  date,
+  index,
 } from "drizzle-orm/pg-core";
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 
 // ─── Enums ────────────────────────────────────────────────────────────────────
 
@@ -154,6 +156,48 @@ export const recipeLabelsRelations = relations(recipeLabels, ({ one }) => ({
   }),
 }));
 
+// ─── Meal Planner ─────────────────────────────────────────────────────────────
+// One row per dish in a meal (e.g. Tuesday dinner = salmon + broccoli + rice).
+// A dish can be a recipe or free text ("baby carrots"). `categories` records what
+// the dish covers (protein, vegetable, carb, fruit); a stir fry can cover several.
+
+export const mealTypeEnum = pgEnum("meal_type", ["lunch", "dinner", "kids_lunch"]);
+
+export const mealPlanItems = pgTable(
+  "meal_plan_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    date: date("date", { mode: "string" }).notNull(), // "YYYY-MM-DD"
+    meal: mealTypeEnum("meal").notNull(),
+    recipeId: uuid("recipe_id").references(() => recipes.id, { onDelete: "set null" }),
+    name: text("name").notNull(), // recipe title snapshot or custom text
+    url: text("url"), // source link for dishes picked from a web search
+    categories: text("categories").array().notNull().default(sql`'{}'::text[]`),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("meal_plan_items_date_idx").on(t.date)]
+);
+
+// A meal marked "not needed" (kids out of school, eating out…). It's left out
+// of the balanced-meal totals instead of showing as unplanned.
+export const mealPlanSkips = pgTable(
+  "meal_plan_skips",
+  {
+    date: date("date", { mode: "string" }).notNull(),
+    meal: mealTypeEnum("meal").notNull(),
+    reason: text("reason"), // "No school", "Eating out", or null for plain N/A
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.date, t.meal] })]
+);
+
+export const mealPlanItemsRelations = relations(mealPlanItems, ({ one }) => ({
+  recipe: one(recipes, {
+    fields: [mealPlanItems.recipeId],
+    references: [recipes.id],
+  }),
+}));
+
 // ─── TypeScript types ─────────────────────────────────────────────────────────
 
 export type Label = typeof labels.$inferSelect;
@@ -169,6 +213,9 @@ export type Ingredient = typeof ingredients.$inferSelect;
 export type NewIngredient = typeof ingredients.$inferInsert;
 
 export type Step = typeof steps.$inferSelect;
+
+export type MealPlanItem = typeof mealPlanItems.$inferSelect;
+export type MealPlanSkip = typeof mealPlanSkips.$inferSelect;
 export type NewStep = typeof steps.$inferInsert;
 
 // Full recipe shape with all relations loaded
