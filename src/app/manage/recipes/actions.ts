@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/db";
+import { requireAdmin } from "@/lib/requireAdmin";
 import { recipes, recipeSections, ingredients, steps, recipeLabels } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -44,6 +45,7 @@ type RecipeFormData = z.infer<typeof RecipeFormSchema>;
 
 // FormData from the rich client form comes as JSON in a single field
 export async function createRecipe(data: RecipeFormData) {
+  await requireAdmin();
   const parsed = RecipeFormSchema.safeParse(data);
   if (!parsed.success) {
     return { error: "Invalid recipe data." };
@@ -84,6 +86,7 @@ export async function createRecipe(data: RecipeFormData) {
 }
 
 export async function updateRecipe(id: string, data: RecipeFormData) {
+  await requireAdmin();
   const parsed = RecipeFormSchema.safeParse(data);
   if (!parsed.success) {
     return { error: "Invalid recipe data." };
@@ -128,6 +131,7 @@ export async function updateRecipe(id: string, data: RecipeFormData) {
 }
 
 export async function deleteRecipe(id: string) {
+  await requireAdmin();
   const recipe = await db.query.recipes.findFirst({ where: eq(recipes.id, id) });
   if (!recipe) return;
   await db.delete(recipes).where(eq(recipes.id, id));
@@ -138,6 +142,7 @@ export async function deleteRecipe(id: string) {
 }
 
 export async function togglePublish(id: string, isPublished: boolean) {
+  await requireAdmin();
   const recipe = await db.query.recipes.findFirst({ where: eq(recipes.id, id) });
   if (!recipe) return;
   await db.update(recipes).set({
@@ -158,6 +163,7 @@ export async function calculateNutrition(
   ingredientStrings: string[],
   servingsCount: number
 ) {
+  await requireAdmin();
   const appId = process.env.EDAMAM_APP_ID;
   const appKey = process.env.EDAMAM_APP_KEY;
 
@@ -246,6 +252,7 @@ export async function calculateNutrition(
 // ─── URL Import ───────────────────────────────────────────────────────────────
 
 export async function importRecipeFromUrl(url: string) {
+  await requireAdmin();
   try {
     const res = await fetch(url, {
       headers: { "User-Agent": "Mozilla/5.0 (compatible; recipe-importer/1.0)" },
