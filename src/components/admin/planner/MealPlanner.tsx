@@ -1,13 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useOptimistic, useSyncExternalStore, useTransition } from "react";
+import { useMemo, useOptimistic, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   Check,
-  ChevronLeft,
-  ChevronRight,
   Copy,
   ExternalLink,
   MoreHorizontal,
@@ -34,12 +31,9 @@ import {
   REQUIRED_CATEGORIES,
   addDays,
   formatDay,
-  formatWeekRange,
   guessCategories,
-  localToday,
   missingCategories,
   weekDays,
-  weekStartOf,
   type CategoryKey,
   type MealKey,
   type PlannerItem,
@@ -54,6 +48,7 @@ import {
   unskipMeal,
   updateMealItemCategories,
 } from "@/app/manage/planner/actions";
+import { PlannerHeader, useToday } from "./PlannerHeader";
 import { CategoryMarks, DishInput, type NewDish, type Suggestion } from "./DishInput";
 
 export type PlannerRecipe = { id: string; title: string; slug: string; isPublished: boolean };
@@ -106,7 +101,6 @@ function reducer(state: PlanState, action: OptimisticAction): PlanState {
   }
 }
 
-const noopSubscribe = () => () => {};
 const tempId = () => `temp-${Math.random().toString(36).slice(2)}`;
 const slotKey = (date: string, meal: string) => `${date}|${meal}`;
 
@@ -125,21 +119,11 @@ export function MealPlanner({
   library: LibraryEntry[];
   explicitWeek: boolean;
 }) {
-  const router = useRouter();
   const plan = useMemo(() => ({ items, skips }), [items, skips]);
   const [optimistic, applyOptimistic] = useOptimistic(plan, reducer);
   const optimisticItems = optimistic.items;
   const [, startTransition] = useTransition();
-  // "Today" depends on the browser's time zone, so it is only known on the client.
-  const today = useSyncExternalStore(noopSubscribe, localToday, () => null);
-
-  // The server picks the default week in its own time zone; correct it if the
-  // browser disagrees (e.g. Sunday evening in the US is already Monday in UTC).
-  useEffect(() => {
-    if (today && !explicitWeek && weekStartOf(today) !== weekStart) {
-      router.replace(`/manage/planner?week=${weekStartOf(today)}`);
-    }
-  }, [today, explicitWeek, weekStart, router]);
+  const today = useToday();
 
   const days = weekDays(weekStart);
   const recipesById = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes]);
@@ -271,32 +255,10 @@ export function MealPlanner({
     });
   }
 
-  const thisWeek = today ? weekStartOf(today) : null;
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-serif text-3xl font-semibold text-foreground">Meal planner</h1>
-          <p className="mt-1 text-muted-foreground">{formatWeekRange(weekStart)}</p>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Button variant="outline" size="icon-sm" asChild>
-            <Link href={`/manage/planner?week=${addDays(weekStart, -7)}`} aria-label="Previous week">
-              <ChevronLeft />
-            </Link>
-          </Button>
-          <Button variant="outline" size="sm" asChild disabled={thisWeek === weekStart}>
-            <Link href={`/manage/planner${thisWeek ? `?week=${thisWeek}` : ""}`}>This week</Link>
-          </Button>
-          <Button variant="outline" size="icon-sm" asChild>
-            <Link href={`/manage/planner?week=${addDays(weekStart, 7)}`} aria-label="Next week">
-              <ChevronRight />
-            </Link>
-          </Button>
-        </div>
-      </div>
+      <PlannerHeader weekStart={weekStart} view="edit" explicitWeek={explicitWeek} />
 
       {/* Week summary */}
       <div className="rounded-xl border border-border bg-card p-4 sm:p-5">

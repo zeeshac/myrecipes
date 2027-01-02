@@ -17,7 +17,7 @@ export function AdminNav() {
   const pathname = usePathname();
 
   return (
-    <aside className="shrink-0 border-b border-border pb-3 md:w-52 md:border-b-0 md:pb-0">
+    <aside className="shrink-0 border-b border-border pb-3 md:w-52 md:border-b-0 md:pb-0 print:hidden">
       <div className="flex items-center justify-between gap-1 md:block md:space-y-6">
         <div>
           <p className="mb-3 hidden px-3 md:block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
