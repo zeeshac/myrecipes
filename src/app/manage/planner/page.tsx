@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { mealPlanItems, mealPlanSkips, recipes } from "@/db/schema";
 import { and, asc, desc, gte, lte } from "drizzle-orm";
+import { MenuView } from "@/components/admin/planner/MenuView";
 import { MealPlanner, type LibraryEntry, type PlannerRecipe } from "@/components/admin/planner/MealPlanner";
 import {
   addDays,
@@ -15,9 +16,9 @@ import {
 export default async function PlannerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ week?: string }>;
+  searchParams: Promise<{ week?: string; view?: string }>;
 }) {
-  const { week } = await searchParams;
+  const { week, view } = await searchParams;
   const weekStart = weekStartOf(isIsoDate(week) ? week : new Date().toISOString().slice(0, 10));
   const weekEnd = addDays(weekStart, 6);
 
@@ -93,6 +94,18 @@ export default async function PlannerPage({
   const library = [...libraryMap.values()].sort((a, b) => b.count - a.count);
 
   const plannerRecipes: PlannerRecipe[] = recipeRows;
+
+  if (view === "menu") {
+    return (
+      <MenuView
+        weekStart={weekStart}
+        items={items}
+        skips={skips}
+        recipes={plannerRecipes}
+        explicitWeek={isIsoDate(week)}
+      />
+    );
+  }
 
   return (
     <MealPlanner
